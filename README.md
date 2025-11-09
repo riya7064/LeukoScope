@@ -25,15 +25,39 @@ A deep learning-based web application for detecting and classifying blood cell c
 
 ## 🧠 Model Information
 
+### Architecture: EfficientNetB3
+This project uses **EfficientNetB3**, a state-of-the-art convolutional neural network that balances accuracy and efficiency through compound scaling. EfficientNetB3 is particularly well-suited for medical imaging tasks.
+
+**Model Specifications:**
 - **Architecture**: EfficientNetB3 (pre-trained on ImageNet)
-- **Input Size**: 224x224 pixels
+- **Base Model**: Transfer learning with ImageNet weights
+- **Input Size**: 224x224x3 pixels (RGB images)
 - **Framework**: TensorFlow/Keras
-- **Training Strategy**: 
-  - Transfer learning with frozen base model
-  - Fine-tuning with unfrozen layers
-  - Data augmentation for improved generalization
-  - Class weights for handling imbalanced data
-- **Model File**: `best_model(pre).keras`
+- **Output**: 4 classes with softmax activation
+- **Parameters**: ~12 million trainable parameters
+
+**Training Strategy**: 
+- **Phase 1**: Transfer learning with frozen EfficientNetB3 base model
+  - Only train custom classification head
+  - Learning rate: 1e-4
+  - Epochs: ~25
+- **Phase 2**: Fine-tuning with unfrozen layers
+  - Unfreeze entire model for fine-tuning
+  - Learning rate: 1e-5 (lower for stability)
+  - Epochs: ~10
+- **Data Augmentation**: Rotation, shifts, zoom, horizontal flip
+- **Class Balancing**: Weighted loss for handling imbalanced data
+- **Regularization**: Dropout (0.4) and early stopping
+
+**Model Files:**
+- `best_model(pre).keras` - After transfer learning (Phase 1)
+- `best_model.keras` - After fine-tuning (Phase 2)
+
+**Why EfficientNetB3?**
+- ✅ Excellent performance on medical imaging tasks
+- ✅ Balanced accuracy-to-computation ratio
+- ✅ Pre-trained features transfer well to microscopy images
+- ✅ Efficient inference for real-time predictions
 
 ## 🚀 Installation
 
@@ -61,6 +85,28 @@ pip install numpy==1.24.3
 
 ## 💻 Usage
 
+### Prerequisites
+Before running the application, you need:
+1. **Trained Model**: Download `best_model(pre).keras` (see below)
+2. **Python Environment**: Python 3.8+ with required packages
+
+### Download Pre-trained Model
+
+**⚠️ Important**: The trained EfficientNetB3 model file is not included in this repository due to file size limitations.
+
+**Model File Details:**
+- **Filename**: `best_model(pre).keras`
+- **Size**: ~200 MB
+- **Download Link**: [Add your Google Drive/Kaggle/Hugging Face link here]
+
+**After downloading**, place the model file in the project root directory:
+```
+LeukoScope/
+├── blood_cancer_ui.py
+├── best_model(pre).keras  ← Place here
+└── ...
+```
+
 ### Running the Web Interface
 
 1. **Start the Application**:
@@ -79,24 +125,25 @@ pip install numpy==1.24.3
 
 ### Using Sample Images
 
-Test the system with images from the dataset folders:
-- `train/Benign/`
-- `train/[Malignant] early Pre-B/`
-- `train/[Malignant] Pre-B/`
-- `train/[Malignant] Pro-B/`
+**Note**: Dataset files are not included in this repository due to size constraints.
 
-Or use images from `test/` and `val/` folders.
+To test the system:
+1. Download the dataset separately (see Dataset section below)
+2. Use images from the dataset folders:
+   - `train/Benign/`
+   - `train/[Malignant] early Pre-B/`
+   - `train/[Malignant] Pre-B/`
+   - `train/[Malignant] Pro-B/`
+3. Or use images from `test/` and `val/` folders
 
-## 📁 Dataset Structure
+## 📁 Dataset Information
+
+### Dataset Structure
+
+The blood cell cancer dataset is organized into training, validation, and test sets:
 
 ```
-Josline/
-├── blood_cancer_ui.py          # Main UI application
-├── best_model(pre).keras       # Pre-trained model (transfer learning)
-├── best_model.keras            # Fine-tuned model
-├── blood-cell-cancer-detection.ipynb  # Training notebook
-├── requirements.txt            # Python dependencies
-├── README.md                   # This file
+BloodCellDataset/
 ├── train/                      # Training dataset (70%)
 │   ├── Benign/
 │   ├── [Malignant] early Pre-B/
@@ -112,6 +159,44 @@ Josline/
     ├── [Malignant] early Pre-B/
     ├── [Malignant] Pre-B/
     └── [Malignant] Pro-B/
+```
+
+### Dataset Download
+
+**⚠️ Important**: The dataset is not included in this GitHub repository due to file size limitations.
+
+**Dataset Details:**
+- **Source**: Blood Cell Cancer [ALL] - 4 Class Dataset
+- **Size**: ~500 MB - 1 GB
+- **Image Format**: JPG/PNG microscopy images
+- **Classes**: 4 (Benign, Early Pre-B, Pre-B, Pro-B)
+- **Split**: 70% train, 15% validation, 15% test
+
+**Download Options:**
+1. **Kaggle**: [Add Kaggle dataset link here]
+2. **Google Drive**: [Add Google Drive link here]
+
+**After downloading:**
+1. Extract the dataset to the project directory
+2. Ensure folder structure matches the layout above
+3. Run training notebook to retrain if needed
+
+## 📁 Project Structure
+
+```
+LeukoScope/
+├── blood_cancer_ui.py          # Main UI application (Gradio)
+├── best_model(pre).keras       # Pre-trained EfficientNetB3 model (download separately)
+├── blood-cell-cancer-detection.ipynb  # Training notebook
+├── requirements.txt            # Python dependencies
+├── README.md                   # This file
+├── .gitignore                  # Git ignore rules
+└── GIT_SETUP_GUIDE.md          # Git setup instructions
+
+# Dataset folders (not included in repo - download separately):
+├── train/                      # Training dataset (70%)
+├── val/                        # Validation dataset (15%)
+└── test/                       # Test dataset (15%)
 ```
 
 ## 📦 Requirements
